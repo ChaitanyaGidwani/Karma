@@ -1,6 +1,6 @@
 {
   "model_version": 1,
-  "trained_at": "2026-08-20T18:29:12+00:00",
+  "trained_at": "2026-08-21T17:24:56+00:00",
   "algorithm": "GradientBoostingClassifier (log-loss), probabilities used uncalibrated",
   "hyperparameters": {
     "n_estimators": 300,
@@ -17,9 +17,9 @@
     "seed": 20260820,
     "n_rows": 40000,
     "default_rate": 0.0718,
-    "generated_at": "2026-08-20T18:27:26+00:00",
+    "generated_at": "2026-08-21T17:24:32+00:00",
     "warning": "Every metric derived from this file describes a simulation. It says nothing about real borrower behaviour.",
-    "file": "model/data/bootstrap_wallets_v1.csv",
+    "file": "model\\data\\bootstrap_wallets_v1.csv",
     "n_rows_loaded": 40000
   },
   "dataset": {
@@ -31,57 +31,57 @@
   },
   "metrics": {
     "auc_test": 0.9106,
-    "auc_train": 0.9296,
-    "ks_test": 0.6814,
-    "brier_test": 0.0463
+    "auc_train": 0.9295,
+    "ks_test": 0.6794,
+    "brier_test": 0.04629
   },
   "score_distribution": {
     "min": 300,
     "p25": 641,
     "median": 747,
     "p75": 806,
-    "max": 855
+    "max": 856
   },
   "score_bands": [
     {
       "band": "300-399",
       "n": 296,
       "share_of_population": 0.0296,
-      "default_rate": 0.6588,
+      "default_rate": 0.6689,
       "collateral_ratio_bps": 14674
     },
     {
       "band": "400-499",
-      "n": 540,
-      "share_of_population": 0.054,
-      "default_rate": 0.4074,
+      "n": 545,
+      "share_of_population": 0.0545,
+      "default_rate": 0.4,
       "collateral_ratio_bps": 14007
     },
     {
       "band": "500-599",
-      "n": 1011,
-      "share_of_population": 0.1011,
-      "default_rate": 0.1691,
+      "n": 1007,
+      "share_of_population": 0.1007,
+      "default_rate": 0.1668,
       "collateral_ratio_bps": 13340
     },
     {
       "band": "600-699",
-      "n": 1834,
-      "share_of_population": 0.1834,
-      "default_rate": 0.0469,
+      "n": 1846,
+      "share_of_population": 0.1846,
+      "default_rate": 0.0471,
       "collateral_ratio_bps": 12674
     },
     {
       "band": "700-799",
-      "n": 3517,
-      "share_of_population": 0.3517,
-      "default_rate": 0.0108,
+      "n": 3503,
+      "share_of_population": 0.3503,
+      "default_rate": 0.0111,
       "collateral_ratio_bps": 12007
     },
     {
       "band": "800-900",
-      "n": 2802,
-      "share_of_population": 0.2802,
+      "n": 2803,
+      "share_of_population": 0.2803,
       "default_rate": 0.0029,
       "collateral_ratio_bps": 11334
     }
@@ -90,62 +90,62 @@
     {
       "decile": 1,
       "n": 1000,
-      "mean_predicted": 0.00302,
+      "mean_predicted": 0.00298,
       "observed": 0.001
     },
     {
       "decile": 2,
       "n": 1000,
-      "mean_predicted": 0.00398,
+      "mean_predicted": 0.00396,
       "observed": 0.002
     },
     {
       "decile": 3,
       "n": 1000,
-      "mean_predicted": 0.00529,
+      "mean_predicted": 0.00528,
       "observed": 0.005
     },
     {
       "decile": 4,
       "n": 1000,
-      "mean_predicted": 0.0071,
+      "mean_predicted": 0.00711,
       "observed": 0.008
     },
     {
       "decile": 5,
       "n": 1000,
-      "mean_predicted": 0.00997,
-      "observed": 0.009
+      "mean_predicted": 0.00998,
+      "observed": 0.008
     },
     {
       "decile": 6,
       "n": 1000,
-      "mean_predicted": 0.01508,
+      "mean_predicted": 0.01511,
       "observed": 0.018
     },
     {
       "decile": 7,
       "n": 1000,
-      "mean_predicted": 0.02588,
-      "observed": 0.031
+      "mean_predicted": 0.02586,
+      "observed": 0.032
     },
     {
       "decile": 8,
       "n": 1000,
-      "mean_predicted": 0.05057,
-      "observed": 0.052
+      "mean_predicted": 0.05064,
+      "observed": 0.053
     },
     {
       "decile": 9,
       "n": 1000,
-      "mean_predicted": 0.1279,
-      "observed": 0.142
+      "mean_predicted": 0.12787,
+      "observed": 0.14
     },
     {
       "decile": 10,
       "n": 1000,
-      "mean_predicted": 0.48686,
-      "observed": 0.45
+      "mean_predicted": 0.48776,
+      "observed": 0.451
     }
   ],
   "band_monotonicity": {
@@ -156,10 +156,10 @@
   "capital_efficiency": {
     "baseline_ratio_bps": 15000,
     "baseline_note": "Every borrower posts 150%, which is roughly where Aave v3 sits.",
-    "mean_ratio_bps": 12276.64,
+    "mean_ratio_bps": 12275.9,
     "median_ratio_bps": 12020.0,
     "collateral_freed_pct": 18.16,
-    "borrowing_power_lift_pct": 22.18
+    "borrowing_power_lift_pct": 22.19
   },
   "features": [
     {
@@ -222,31 +222,31 @@
   "feature_importance": [
     {
       "name": "liquidation_count",
-      "importance": 0.7083
+      "importance": 0.7088
     },
     {
       "name": "repay_to_borrow_ratio",
-      "importance": 0.1284
+      "importance": 0.1281
     },
     {
       "name": "max_leverage_ratio",
-      "importance": 0.0751
+      "importance": 0.0752
     },
     {
       "name": "total_borrow_usd",
-      "importance": 0.0324
+      "importance": 0.0323
     },
     {
       "name": "avg_position_duration_days",
-      "importance": 0.0315
+      "importance": 0.0308
     },
     {
       "name": "wallet_age_days",
-      "importance": 0.0141
+      "importance": 0.014
     },
     {
       "name": "tx_count_90d",
-      "importance": 0.0074
+      "importance": 0.008
     },
     {
       "name": "distinct_assets_borrowed",
