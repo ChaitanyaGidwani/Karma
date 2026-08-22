@@ -52,9 +52,11 @@ borrows AS (
     LEFT JOIN tokens.erc20 t
            ON t.contract_address = b.reserve AND t.blockchain = 'ethereum'
     LEFT JOIN prices.usd p
-           ON p.contract_address = b.reserve
-          AND p.blockchain = 'ethereum'
-          AND p.minute = DATE_TRUNC('minute', b.evt_block_time)
+            ON p.contract_address = b.reserve
+           AND p.blockchain = 'ethereum'
+           AND p.minute >= params.observation_start
+           AND p.minute <  params.observation_end
+           AND p.minute = DATE_TRUNC('minute', b.evt_block_time)
     WHERE b.evt_block_time >= params.observation_start
       AND b.evt_block_time <  params.observation_end
 ),
@@ -69,9 +71,11 @@ repays AS (
     LEFT JOIN tokens.erc20 t
            ON t.contract_address = r.reserve AND t.blockchain = 'ethereum'
     LEFT JOIN prices.usd p
-           ON p.contract_address = r.reserve
-          AND p.blockchain = 'ethereum'
-          AND p.minute = DATE_TRUNC('minute', r.evt_block_time)
+            ON p.contract_address = r.reserve
+           AND p.blockchain = 'ethereum'
+           AND p.minute >= params.observation_start
+           AND p.minute <  params.observation_end
+           AND p.minute = DATE_TRUNC('minute', r.evt_block_time)
     WHERE r.evt_block_time >= params.observation_start
       AND r.evt_block_time <  params.observation_end
 ),
@@ -145,9 +149,11 @@ leverage AS (
             LEFT JOIN tokens.erc20 t
                    ON t.contract_address = sup.reserve AND t.blockchain = 'ethereum'
             LEFT JOIN prices.usd p
-                   ON p.contract_address = sup.reserve
-                  AND p.blockchain = 'ethereum'
-                  AND p.minute = DATE_TRUNC('minute', sup.evt_block_time)
+                    ON p.contract_address = sup.reserve
+                   AND p.blockchain = 'ethereum'
+                   AND p.minute >= params.observation_start
+                   AND p.minute <  params.observation_end
+                   AND p.minute = DATE_TRUNC('minute', sup.evt_block_time)
             WHERE sup.evt_block_time >= params.observation_start
               AND sup.evt_block_time <  params.observation_end
             GROUP BY 1
