@@ -1,0 +1,108 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 80px) clamp(16px, 4vw, 48px);
+  font-size: 14px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.eyebrow, .metrics small {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.header h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+
+.summary, .footer, .event p, .event cite {
+  color: var(--ink-muted);
+}
+
+.summary { max-width: 65ch; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.steps button {
+  padding: 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  text-align: left;
+  background: var(--paper-raised);
+}
+
+.steps button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  border-radius: 8px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.metrics div {
+  padding: 16px;
+  background: var(--paper-raised);
+  min-width: 0;
+}
+
+.metrics strong {
+  display: block;
+  padding-top: 5px;
+  font: 500 clamp(15px, 3.5vw, 26px) var(--font-mono), monospace;
+  overflow-wrap: anywhere;
+}
+
+.metrics strong[data-risk="SAFE"] { color: var(--pos); }
+.metrics strong[data-risk="CRITICAL"] { color: var(--neg); }
+
+.event {
+  margin-top: 15px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  padding: 18px;
+}
+
+.event h2 { margin-bottom: 6px; }
+.event p + p { margin-top: 8px; }
+.event .action { color: var(--pos); font-weight: 600; }
+.event blockquote {
+  margin: 15px 0;
+  padding: 9px 12px;
+  border-left: 2px solid var(--accent-line);
+  background: var(--paper-sunken);
+}
+.event cite { display: block; margin-top: 6px; font-size: 12px; }
+.event summary { cursor: pointer; color: var(--accent); }
+.event details code { overflow-wrap: anywhere; }
+.footer { margin-top: 20px; font-size: 12px; }
+.footer a { display: inline-block; margin-top: 8px; }
+
+@media (max-width: 660px) {
+  .steps, .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

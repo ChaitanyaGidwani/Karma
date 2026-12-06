@@ -66,6 +66,7 @@ writeFileSync(
     "export type Deployment = {\n" +
     "  chainId: number;\n" +
     "  deploymentTransactions?: readonly `0x${string}`[];\n" +
+    "  deploymentReceipts?: Record<string, { hash: `0x${string}`; hashScan: string }>;\n" +
     "  Sentinel?: `0x${string}`;\n" +
     "  Guardian: `0x${string}`;\n" +
     "  RiskParams: `0x${string}`;\n" +

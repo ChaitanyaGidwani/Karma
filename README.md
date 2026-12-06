@@ -1,3 +1,47 @@
+# Karma Sentinel — an autonomous agent that saves loans from liquidation on Hedera
+
+Karma Sentinel watches a borrower’s loan and can spend within an on-chain grant to repay debt when collateral falls toward liquidation. [Play the recorded Anvil rehearsal](https://karma-sentinel.vercel.app/rehearsal)
+
+1. **Observe and calculate.** The agent reads the loan, the timestamped oracle prices, and the borrower’s liquidation boundary. SentinelRisk calculates the current ratio and a capped repayment quote.
+2. **Propose and validate.** The model autonomously chooses REPAY or HOLD and explains its choice. The worker simulates the quoted action and Sentinel enforces the borrower’s allowance, spending caps, expiry, price freshness, and replay rules.
+3. **Execute and verify.** An authorized agent submits the fixed repayment, checks the receipt and matching Sentinel event, and records the result for the dashboard.
+
+### Built during ETHGlobal Agentic Markets (3–6 Dec 2026)
+
+- Added SentinelRisk and the borrower-authorized Sentinel repayment contract.
+- Built the TypeScript worker and integrated receipt recovery, a decision journal and the Next.js borrower-protection dashboard.
+- Added Hedera testnet deployment support and rehearsed a Qwen-selected repayment on Anvil.
+
+The event implementation is [ad1310b](https://github.com/ChaitanyaGidwani/Karma/commit/ad1310b). Its immediate prior commit is [f5d5e86](https://github.com/ChaitanyaGidwani/Karma/commit/f5d5e86). This is a **Ship a Feature / Extend Open Source** entry. [Event work and baseline](docs/HACKATHON_CHANGES.md)
+
+### What existed before
+
+- **Scoring:** Karma’s credit model and FastAPI EIP-712 signer. The synthetic held-out AUC rounds to 0.911.
+- **Oracle:** ScoreOracle verifies and stores the signed credit score on chain.
+- **Lending pool:** LendingPool requires a valid score to borrow. The top score’s default collateral requirement is 110%.
+
+### Run the rehearsal from a fresh clone
+
+Install Git, Foundry, Python and Node.js as documented in the [deployment runbook](docs/DEPLOYMENT.md). From a terminal:
+
+```sh
+git clone --branch codex/ethglobal-submission --recurse-submodules https://github.com/ChaitanyaGidwani/Karma.git
+cd Karma
+make venv
+npm --prefix web ci
+.venv/bin/python -m pytest -qs tests/test_sentinel_agent.py
+```
+
+The automated test uses a fixture model and a disposable Anvil node. To exercise real inference, start Ollama with `qwen2.5-coder:14b` available and rerun with `SENTINEL_REHEARSAL_MODEL=qwen2.5-coder:14b`. The recorded Qwen run repaid approximately **83.97 kUSDC** and improved collateralization from **119.99% → 130.99%**. Timing and accrued interest can affect reruns. Start the dashboard with `npm --prefix web run dev` and open `http://localhost:3000/rehearsal` to replay the recorded run.
+
+### Architecture and Hedera status
+
+Agent loop **observe → calculate → propose REPAY/HOLD → validate → execute → verify**. The TypeScript worker reads deterministic Solidity quotes and records the recommendation and matching receipt. The Next.js dashboard reads the position, liquidation boundary and repayment journal. [Architecture](docs/ARCHITECTURE.md)
+
+**Hedera testnet, chain 296.** The relay and read-only fork deployment simulation have been verified. Live contract addresses, HashScan links and the Hedera repayment receipt are pending. The demo uses faucet tokens and owner-published test oracle prices. The model was trained with synthetic data. The Aave v3 Dune query was never executed for this model. [Deployment runbook](docs/DEPLOYMENT.md) · [ETHGlobal demo script](docs/ETHGLOBAL_DEMO_SCRIPT.md) · [Submission checklist](docs/ETHGLOBAL_SUBMISSION.md)
+
+---
+
 # Karma Sentinel
 
 Karma Sentinel monitors a Karma loan and can repay part of its debt through a borrower-authorized controller. Its dashboard shows the pool's actual collateral ratio, the borrower's liquidation boundary, the model's recommendation and the confirmed change in ratio.

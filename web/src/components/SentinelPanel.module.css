@@ -28,3 +28,5 @@
 .timeline li { padding:0 0 14px 5px; }
 .timeline li::marker { color:var(--accent); }
 @media(max-width:760px) { .metrics {grid-template-columns:1fr 1fr;} .metrics div:nth-child(3){border-left:0;} .columns{grid-template-columns:1fr;} }
+
+.rehearsal { margin: -10px 0 15px; color: var(--accent); }

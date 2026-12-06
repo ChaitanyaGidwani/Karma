@@ -37,5 +37,11 @@ def test_promote_only_confirmed_deployment(tmp_path, monkeypatch, missing_code):
         assert staged.exists() and not public.exists()
     else:
         deploy_hedera.verify("fixture", tmp_path)
-        assert json.loads(public.read_text())["deploymentTransactions"] == hashes
+        confirmed = json.loads(public.read_text())
+        assert confirmed["deploymentTransactions"] == hashes
+        for name, tx_hash in zip(deploy_hedera.TARGETS, hashes):
+            assert confirmed["deploymentReceipts"][name] == {
+                "hash": tx_hash,
+                "hashScan": "https://hashscan.io/testnet/transaction/" + tx_hash,
+            }
         assert not staged.exists()

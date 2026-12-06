@@ -2,6 +2,7 @@
 export type Deployment = {
   chainId: number;
   deploymentTransactions?: readonly `0x${string}`[];
+  deploymentReceipts?: Record<string, { hash: `0x${string}`; hashScan: string }>;
   Sentinel?: `0x${string}`;
   Guardian: `0x${string}`;
   RiskParams: `0x${string}`;

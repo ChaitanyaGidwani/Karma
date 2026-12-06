@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from "wagmi";
@@ -95,6 +96,7 @@ function Monitor({ borrower, controller, token, chain, matches }: {
   return <section id="sentinel" className={styles.monitor}>
     <div className={styles.heading}><div><div className={styles.network}>{chainName(chain)} / Borrower protection</div>
       <h1>Karma Sentinel</h1></div><span className={styles.state} data-risk={risk}>{risk ?? "Awaiting position"}</span></div>
+    <div className={styles.rehearsal}><Link href="/rehearsal">Replay the recorded Anvil repayment ↗</Link></div>
     <div className={styles.metrics}>
       <div><small>Collateral ratio</small><strong>{ratio(p?.ratioBps)}</strong></div>
       <div><small>Liquidation threshold</small><strong>{ratio(p?.liquidationBps)}</strong></div>
