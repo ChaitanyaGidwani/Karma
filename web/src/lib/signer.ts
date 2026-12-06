@@ -25,6 +25,26 @@ export type AttestationFields = {
   nonce: string | number;
 };
 
+type ContractAttestation = {
+  wallet: `0x${string}`;
+  score: number;
+  modelVersion: number;
+  featureHash: `0x${string}`;
+  expiry: bigint;
+  nonce: bigint;
+};
+
+export function toContractAttestation(a: AttestationFields): ContractAttestation {
+  return {
+    wallet: a.wallet,
+    score: a.score,
+    modelVersion: a.modelVersion,
+    featureHash: a.featureHash,
+    expiry: BigInt(a.expiry),
+    nonce: BigInt(a.nonce),
+  };
+}
+
 export type FeatureProvenance = {
   provider: string;
   fully_real: boolean;

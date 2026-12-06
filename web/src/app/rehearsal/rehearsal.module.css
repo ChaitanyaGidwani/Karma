@@ -286,3 +286,36 @@
   .metrics dt { font-size: 10px; }
   .thresholdMark { display: none; }
 }
+
+.guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  margin: 0 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-size: 13px;
+  scroll-margin-top: 16px;
+}
+.guideProgress { color: var(--ink); font-size: 12px; font-weight: 650; }
+.guideActions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.guideNext, .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 37px;
+  padding: 6px 11px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 650;
+}
+.guideNext:hover { background: #dafaac; border-color: #dafaac; }
+.back { background: transparent; border-color: var(--rule-strong); color: var(--ink-muted); }
+.back:hover { border-color: var(--ink-muted); }

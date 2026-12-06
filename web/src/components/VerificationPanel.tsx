@@ -8,30 +8,10 @@ import { explorerTxUrl } from "@/lib/chains";
 import { decodeRevert, isUserRejection } from "@/lib/errors";
 import { formatSeconds, formatTimestamp, truncateAddress } from "@/lib/format";
 import { useDeployment } from "@/lib/karma";
-import type { AttestationFields, ScoreResponse } from "@/lib/signer";
+import { toContractAttestation, type AttestationFields, type ScoreResponse } from "@/lib/signer";
 
 import { Button, Mono, Tag } from "./Primitives";
 import styles from "./VerificationPanel.module.css";
-
-type ContractAttestation = {
-  wallet: `0x${string}`;
-  score: number;
-  modelVersion: number;
-  featureHash: `0x${string}`;
-  expiry: bigint;
-  nonce: bigint;
-};
-
-function toContractAttestation(a: AttestationFields): ContractAttestation {
-  return {
-    wallet: a.wallet,
-    score: a.score,
-    modelVersion: a.modelVersion,
-    featureHash: a.featureHash,
-    expiry: BigInt(a.expiry),
-    nonce: BigInt(a.nonce),
-  };
-}
 
 type Check = {
   /** The digest the contract computes for this attestation. */

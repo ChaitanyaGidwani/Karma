@@ -30,3 +30,15 @@
 @media(max-width:760px) { .metrics {grid-template-columns:1fr 1fr;} .metrics div:nth-child(3){border-left:0;} .columns{grid-template-columns:1fr;} }
 
 .rehearsal { margin: -10px 0 15px; color: var(--accent); }
+
+.embedded { padding: 0; }
+.embedded .protectionSummary { margin: 0 0 12px; }
+.embedded .columns { margin-bottom: 0; }
+.monitor select {
+  padding: 7px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+}
+.monitor fieldset + .actions { margin-top: 9px; }

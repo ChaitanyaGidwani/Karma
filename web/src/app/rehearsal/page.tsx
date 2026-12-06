@@ -20,15 +20,15 @@ export default function RehearsalPage() {
           </Link>
           <nav className={styles.navigation} aria-label="Dashboard navigation">
             <Link href="/rehearsal" aria-current="page">Rehearsal</Link>
-            <Link href="/">Wallet dashboard <span aria-hidden="true">↗</span></Link>
+            <Link href="/">Home <span aria-hidden="true">↗</span></Link>
           </nav>
         </div>
       </header>
       <main className={styles.page}>
         <header className={styles.intro}>
           <div>
-            <h1>Borrower protection</h1>
-            <p>Review a repayment after an oracle price drop put a loan at risk.</p>
+            <h1>Guided loan demo</h1>
+            <p>Follow a recorded example of how Sentinel responds when a loan is at risk.</p>
           </div>
           <div className={styles.networkBadge}>
             <span className={styles.networkDot} aria-hidden="true" />
