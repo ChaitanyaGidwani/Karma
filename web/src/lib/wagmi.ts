@@ -1,4 +1,7 @@
+import type { Address } from "viem";
 import { http, createConfig } from "wagmi";
+
+import type { Deployment } from "@/generated/deployments";
 import { injected } from "wagmi/connectors";
 
 import { anvil, sepolia, hederaTestnet, DEFAULT_CHAIN_ID } from "./chains";
@@ -26,3 +29,7 @@ declare module "wagmi" {
     config: typeof wagmiConfig;
   }
 }
+
+export type WalletNetwork = (typeof wagmiConfig.chains)[number];
+export type WalletChainId = WalletNetwork["id"];
+export type WalletSession = { address: Address; chainId: WalletChainId; deployment: Deployment };

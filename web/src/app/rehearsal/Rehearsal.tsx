@@ -54,7 +54,7 @@ export function Rehearsal() {
 
   return (
     <>
-      <nav className={styles.steps} aria-label="Rehearsal steps">
+      <nav className={styles.steps} aria-label="Position history">
         {steps.map((item, index) => (
           <button key={item.label} type="button" aria-pressed={active === index} onClick={() => selectStep(index)}>
             <span className={styles.stepDot} aria-hidden="true" />
@@ -126,7 +126,7 @@ export function Rehearsal() {
               <p>{active === 0
                 ? "The recorded opening position stayed above its liquidation threshold."
                 : "The operator lowered the test oracle price, bringing the ratio below its liquidation threshold."}</p>
-              {active === 1 && <button type="button" onClick={() => selectStep(2)}>Review the model decision ↗</button>}
+
             </div>
           )}
         </section>

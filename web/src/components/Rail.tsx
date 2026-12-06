@@ -48,7 +48,7 @@ export function Rail() {
   return (
     <aside className={styles.rail}>
       <div className={styles.brand}>
-        <Link href="/rehearsal" className={styles.wordmark}>Karma <span>Sentinel</span></Link>
+        <Link href="/" className={styles.wordmark}>Karma <span>Sentinel</span></Link>
         <span className={styles.tagline}>Wallet dashboard</span>
       </div>
 
