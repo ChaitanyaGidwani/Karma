@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from "wagmi";
@@ -8,9 +7,9 @@ import { getAddress, isAddress, maxUint256, parseUnits, zeroAddress, type Addres
 import { sentinelAbi, faucettokenAbi } from "@/generated/abis";
 import { useDeployment } from "@/lib/karma";
 import { isUserRejection } from "@/lib/errors";
-import { chainName, explorerTxUrl } from "@/lib/chains";
+import { explorerTxUrl } from "@/lib/chains";
 import { formatUnits, truncateAddress, formatTimestamp } from "@/lib/format";
-import { gates, riskNames, type Entry } from "@/lib/sentinel";
+import { gates, type Entry } from "@/lib/sentinel";
 import { Button } from "./Primitives";
 import styles from "./SentinelPanel.module.css";
 
@@ -25,15 +24,15 @@ function TxLink({ chain, hash }: { chain: number; hash: Hash }) {
     : <code title={hash}>{truncateAddress(hash, 12, 8)}</code>;
 }
 
-export function SentinelPanel({ embedded = false }: { embedded?: boolean }) {
+export function SentinelPanel() {
   const { address, chainId: walletChain } = useAccount();
   const { deployment, chainId } = useDeployment();
   return <Monitor key={[chainId, address, deployment?.Sentinel].join("/")} borrower={address}
-    controller={deployment?.Sentinel} token={deployment?.debtAsset} chain={chainId} matches={walletChain === chainId} embedded={embedded} />;
+    controller={deployment?.Sentinel} token={deployment?.debtAsset} chain={chainId} matches={walletChain === chainId} />;
 }
 
-function Monitor({ borrower, controller, token, chain, matches, embedded }: {
-  borrower?: Address; controller?: Address; token?: Address; chain: number; matches: boolean; embedded: boolean
+function Monitor({ borrower, controller, token, chain, matches }: {
+  borrower?: Address; controller?: Address; token?: Address; chain: number; matches: boolean
 }) {
   const [agent, setAgent] = useState(process.env.NEXT_PUBLIC_SENTINEL_AGENT_ADDRESS ?? "");
   const [limit, setLimit] = useState("");
@@ -64,7 +63,6 @@ function Monitor({ borrower, controller, token, chain, matches, embedded }: {
   const hasGrant = q && q.policy.agent !== zeroAddress;
   const expired = hasGrant && q.policy.expires <= BigInt(Math.floor(Date.now() / 1000));
   const p = q?.metrics;
-  const risk = p ? riskNames[p.risk] : undefined;
   const gate = q ? gates[q.gate] : undefined;
   const empty = !borrower ? "Connect the borrower wallet to inspect its position." : !matches ? "Switch to a configured network."
     : !controller ? "This network has no registered Sentinel deployment." : quote.isError ? "Position read failed. Check the RPC and deployment." : "Reading the position…";
@@ -106,16 +104,8 @@ function Monitor({ borrower, controller, token, chain, matches, embedded }: {
     finally { setBusy(false); }
   }
 
-  return <section id="sentinel" className={`${styles.monitor} ${embedded ? styles.embedded : ""}`}>
-    {embedded ? (
-      <p className={styles.protectionSummary}>Allow a designated agent to repay this loan within a budget you choose. You can disable its permission at any time.</p>
-    ) : (
-      <>
-        <div className={styles.heading}><div><div className={styles.network}>{chainName(chain)} / Borrower protection</div>
-          <h1>Karma Sentinel</h1></div><span className={styles.state} data-risk={risk}>{risk ?? "Awaiting position"}</span></div>
-        <div className={styles.rehearsal}><Link href="/rehearsal#start">Replay the recorded Anvil repayment ↗</Link></div>
-      </>
-    )}
+  return <section id="sentinel" className={styles.monitor}>
+    <p className={styles.protectionSummary}>Allow a designated agent to repay within your spending limits. You can disable permission at any time.</p>
     <div className={styles.metrics}>
       <div><small>Collateral ratio</small><strong>{ratio(p?.ratioBps)}</strong></div>
       <div><small>Liquidation threshold</small><strong>{ratio(p?.liquidationBps)}</strong></div>

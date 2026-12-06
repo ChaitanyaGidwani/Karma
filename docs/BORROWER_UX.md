@@ -2,13 +2,16 @@
 
 The previous home page presented wallet controls, protocol metrics, signature verification and agent settings simultaneously. A visitor could see local Anvil listed on the public site even though the hosted application had no public testnet deployment. The replay also opened at the end with several equally prominent navigation options.
 
-## Two entry paths
+## Borrowing workspace
 
-| User | First action | What happens next |
-|---|---|---|
-| Visitor on the public site | Start guided demo | Walk through the recorded healthy loan, price drop, model decision, and repayment. The direct rehearsal link still opens on the verified result for reviewers. |
-| Borrower on a configured test network | Connect a test wallet | The workspace reads their actual score and position, then shows the next action. A wallet on another chain gets an explicit switch prompt. Local Anvil appears only from a loopback browser origin. |
-| Returning borrower | Open the loan overview | Review the balance and collateral, repay manually, add collateral or manage protection. The score can be refreshed as needed. |
+| User | What appears |
+|---|---|
+| Disconnected wallet | **Connect wallet**, a market list or availability message, and a position empty state |
+| Connected wallet on another chain | Configured markets with an explicit network-switch action |
+| Connected wallet on a deployed market | Contract-backed balances and actions for borrowing, repayment, collateral, and protection |
+| Connected wallet with no public deployment | Market unavailable. Transaction controls are absent until a supported market is available. |
+
+Local Anvil appears only from a loopback browser origin. The transaction archive is separate from the borrowing workspace.
 
 ## First loan and repayment flow
 
@@ -18,10 +21,10 @@ The previous home page presented wallet controls, protocol metrics, signature ve
 4. Open **Protection**, enter the agent address and spending limits, and choose when permission ends. Approve the budget, then enable repayment permission in a separate confirmation. A user can disable permission even after the loan is paid off.
 5. Check the loan or the agent activity. A configured permission indicates an on-chain grant. Agent activity indicates decisions actually recorded by the worker.
 
-The interface distinguishes wallet confirmation, a submitted transaction and network confirmation. Signing details and model metrics are available behind **Technical details**. Loan and permission status come from contract reads. The public demo uses the archived Anvil journal.
+The interface distinguishes wallet confirmation, a submitted transaction and network confirmation. Loan and permission status come from contract reads. The borrowing score shows the verified value and expiry from the score oracle.
 
 ## Research and design decisions
 
-- Aave groups collateral supply, borrow limits and position risk near the borrow action. Karma uses the same sequencing and presents relevant constraints within each step. [Aave Pro user guide](https://aave.com/blog/aave-pro-user-guide)
-- Morpho treats collateral, debt and ongoing position monitoring as part of the borrow lifecycle. Karma routes returning users to their loan overview and keeps manual repayment reachable from it. [Morpho borrower integration guide](https://docs.morpho.org/developers/blue/get-started/)
-- Nielsen Norman Group’s progressive disclosure guidance informed showing the primary action first and moving signature and model diagnostics into an optional panel. Their system-status guidance informed confirmation and recovery messages. [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) · [Usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
+- Aave groups collateral supply, borrow limits and position risk near the borrow action. Karma presents relevant constraints within each borrowing action. [Aave Pro user guide](https://aave.com/blog/aave-pro-user-guide)
+- Morpho treats collateral, debt and ongoing position monitoring as part of the borrow lifecycle. Karma opens the loan overview after connection and keeps manual repayment reachable from it. [Morpho borrower integration guide](https://docs.morpho.org/developers/blue/get-started/)
+- Nielsen Norman Group’s progressive disclosure guidance informed showing the primary action first and keeping protocol diagnostics out of the primary product. Their system-status guidance informed confirmation and recovery messages. [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) · [Usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)

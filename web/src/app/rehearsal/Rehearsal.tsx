@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { formatUnits } from "@/lib/format";
 import { RatioChart } from "./RatioChart";
@@ -9,13 +8,6 @@ import record from "./record.json";
 import styles from "./rehearsal.module.css";
 
 const { opening, proposal, repayment } = record;
-const nextLabels = ["See the price drop", "Review the model decision", "See the repayment"];
-const guidance = [
-  "This loan begins with more collateral than the pool requires. Follow the price drop to see what changes.",
-  "The loan fell below the liquidation threshold. Sentinel checks how much the borrower has permitted it to repay.",
-  "The proposed repayment fits the borrower’s limit. See what the recorded transaction changed.",
-  "The repayment moved this loan back above its liquidation threshold. Open the receipt below to see the confirmed result.",
-];
 const steps = [
   { label: "Healthy loan", time: opening.at, status: "Healthy" },
   { label: "Price drop", time: proposal.at, status: "Liquidatable" },
@@ -45,13 +37,6 @@ export function Rehearsal() {
   const margin = (Number(currentRatio) - Number(observation.liquidation)) / 100;
   const atRisk = margin < 0;
 
-  useEffect(() => {
-    const startGuide = () => { if (window.location.hash === "#start") setActive(0); };
-    startGuide();
-    window.addEventListener("hashchange", startGuide);
-    return () => window.removeEventListener("hashchange", startGuide);
-  }, []);
-
   function selectStep(index: number) {
     setActive(index);
     setCopied(false);
@@ -69,7 +54,7 @@ export function Rehearsal() {
 
   return (
     <>
-      <nav className={styles.steps} aria-label="Rehearsal steps">
+      <nav className={styles.steps} aria-label="Position history">
         {steps.map((item, index) => (
           <button key={item.label} type="button" aria-pressed={active === index} onClick={() => selectStep(index)}>
             <span className={styles.stepDot} aria-hidden="true" />
@@ -77,17 +62,6 @@ export function Rehearsal() {
           </button>
         ))}
       </nav>
-      <div className={styles.guide} aria-label="Guided demo" id="start">
-        <div aria-live="polite">
-          <p className={styles.guideProgress}>{isRepaid ? "Demo outcome" : `Step ${active + 1} of ${steps.length}`}</p>
-          <p>{guidance[active]}</p>
-        </div>
-        <div className={styles.guideActions}>
-          {active > 0 && <button type="button" className={styles.back} onClick={() => selectStep(isRepaid ? 0 : active - 1)}>{isRepaid ? "Start again" : "Back"}</button>}
-          {isRepaid ? <Link href="/#wallet-setup" className={styles.guideNext}>Wallet setup ↗</Link>
-            : <button type="button" className={styles.guideNext} onClick={() => selectStep(active + 1)}>{nextLabels[active]} →</button>}
-        </div>
-      </div>
       <div className={styles.grid} aria-live="polite">
         <section className={`${styles.card} ${styles.healthCard}`} aria-labelledby="position-health">
           <header className={styles.cardHeader}>

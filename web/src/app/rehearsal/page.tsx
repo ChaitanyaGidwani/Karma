@@ -14,25 +14,25 @@ export default function RehearsalPage() {
     <div className={styles.surface}>
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
-          <Link className={styles.brand} href="/rehearsal" aria-label="Karma Sentinel rehearsal">
+          <Link className={styles.brand} href="/rehearsal" aria-label="Karma Sentinel transaction archive">
             <span className={styles.mark} aria-hidden="true"><i /><i /><i /></span>
             <span>Karma<span className={styles.brandSecondary}> Sentinel</span></span>
           </Link>
           <nav className={styles.navigation} aria-label="Dashboard navigation">
-            <Link href="/rehearsal" aria-current="page">Rehearsal</Link>
-            <Link href="/">Home <span aria-hidden="true">↗</span></Link>
+            <Link href="/rehearsal" aria-current="page">Transaction archive</Link>
+            <Link href="/">Borrow <span aria-hidden="true">↗</span></Link>
           </nav>
         </div>
       </header>
       <main className={styles.page}>
         <header className={styles.intro}>
           <div>
-            <h1>Guided loan demo</h1>
-            <p>Follow a recorded example of how Sentinel responds when a loan is at risk.</p>
+            <h1>Archived repayment</h1>
+            <p>Receipt and position history from a local Anvil transaction.</p>
           </div>
           <div className={styles.networkBadge}>
             <span className={styles.networkDot} aria-hidden="true" />
-            Archived rehearsal <span className={styles.networkName}>Anvil</span>
+            Transaction archive <span className={styles.networkName}>Anvil</span>
           </div>
         </header>
         <Rehearsal />

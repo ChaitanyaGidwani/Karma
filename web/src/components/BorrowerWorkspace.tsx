@@ -1,24 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Address } from "viem";
 import { useAccount, useConnect, useDisconnect, useReadContract, useSwitchChain, useWriteContract } from "wagmi";
 
 import { lendingpoolAbi, scoreoracleAbi } from "@/generated/abis";
 import { deployments } from "@/generated/deployments";
 import { isUserRejection } from "@/lib/errors";
-import { truncateAddress } from "@/lib/format";
+import { chainName } from "@/lib/chains";
+import { formatTimestamp, truncateAddress } from "@/lib/format";
 import { useOnChainScore, usePosition } from "@/lib/karma";
-import { signerApi, toContractAttestation, type ModelReport, type ScoreResponse } from "@/lib/signer";
+import { signerApi, toContractAttestation, type ScoreResponse } from "@/lib/signer";
 import { useWalletTransaction } from "@/lib/useWalletTransaction";
 import type { WalletNetwork, WalletSession } from "@/lib/wagmi";
 
-import { ModelPanel } from "./ModelPanel";
 import { LoanOverview, PositionPanel } from "./PositionPanel";
-import { ScoreBreakdown } from "./ScoreBreakdown";
 import { SentinelPanel } from "./SentinelPanel";
-import { VerificationPanel } from "./VerificationPanel";
 import styles from "@/app/page.module.css";
 
 export function BorrowerWorkspace({ networks }: { networks: readonly WalletNetwork[] }) {
@@ -56,37 +52,103 @@ export function BorrowerWorkspace({ networks }: { networks: readonly WalletNetwo
     } finally { setBusy(false); }
   }
 
+  const noMarkets = networks.length === 0;
+  const connectedToMarket = Boolean(address && network && deployment);
+  const connector = connectors.find(item => item.id !== "injected") ?? connectors[0];
+  const connecting = status === "connecting" || status === "reconnecting" || busy;
+
+  function connectWallet() {
+    if (!walletAvailable || !connector) {
+      setMessage("No browser wallet found. Open Karma in a browser with an Ethereum-compatible wallet.");
+      return;
+    }
+    void runWalletAction(() => connectAsync({ connector }));
+  }
+
   return (
-    <div className={styles.workspace}>
-      <div className={styles.connection}>
-        {status === "connecting" || status === "reconnecting" ? <p role="status">Connecting your wallet…</p> : address ? (
-          <>
-            <div>
-              <strong title={address}>{truncateAddress(address)}</strong>
-              <p>{network?.name ?? "Switch to a supported test network"}</p>
-            </div>
-            <button type="button" className={styles.secondary} onClick={() => disconnect()}>Disconnect</button>
-          </>
-        ) : (
-          <>
-            <div><h3>Connect a test wallet</h3><p>Connecting lets Karma read your address. You approve transactions separately in your wallet.</p></div>
-            <button type="button" className={styles.primary} disabled={busy || !walletAvailable || !connectors[0]}
-              onClick={() => void runWalletAction(() => connectAsync({ connector: connectors[0]! }))}>Connect wallet</button>
-          </>
-        )}
-      </div>
-      {!walletAvailable && !address && <p className={styles.notice}>No browser wallet found. Open this page in a browser with an Ethereum-compatible wallet, or use the <Link href="/rehearsal#start">guided demo</Link>.</p>}
-      {message && <p className={styles.notice} role="status">{message}</p>}
-      {address && !network && (
-        <div className={styles.notice}>
-          <p>Choose a network where Karma is deployed. Your wallet will ask you to approve the switch.</p>
-          <div className={styles.actions}>{networks.map(chain => (
-            <button key={chain.id} type="button" className={styles.primary} disabled={busy}
-              onClick={() => void runWalletAction(() => switchChainAsync({ chainId: chain.id }))}>Switch to {chain.name}</button>
-          ))}</div>
+    <div className={styles.shell}>
+      <header className={styles.topbar}>
+        <div>
+          <a href="/" className={styles.brand} aria-label="Karma Sentinel home">
+            <span aria-hidden="true" className={styles.logo}><i /><i /><i /></span>
+            <span>Karma <span className={styles.brandSecondary}>Sentinel</span></span>
+          </a>
+          <div className={styles.accountControls}>
+            {address && network && networks.length > 1 ? (
+              <select className={styles.chain} aria-label="Network" value={network.id} disabled={busy} onChange={event => {
+                const selected = networks.find(item => String(item.id) === event.target.value);
+                if (selected) void runWalletAction(() => switchChainAsync({ chainId: selected.id }));
+              }}>
+                {networks.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+              </select>
+            ) : address && chainId !== undefined && (
+              <span className={styles.chain} title={chainName(chainId)}>{chainName(chainId)}</span>
+            )}
+            {address ? (
+              <details className={styles.accountMenu}>
+                <summary title={address}>{truncateAddress(address)} <span aria-hidden="true">▾</span></summary>
+                <button className={styles.secondary} type="button" onClick={() => { setMessage(""); disconnect(); }}>Disconnect</button>
+              </details>
+            ) : (
+              <button type="button" className={styles.primary} disabled={connecting} onClick={connectWallet}>
+                {connecting ? "Connecting…" : "Connect wallet"}
+              </button>
+            )}
+          </div>
         </div>
-      )}
-      {address && network && deployment && <ConnectedWorkspace key={`${network.id}:${address}`} session={{ address, chainId: network.id, deployment }} />}
+      </header>
+      <main className={styles.work}>
+        <header className={styles.pageIntro}>
+          <div><h1>Borrow</h1><p>Manage your collateral, loans, and repayment permissions.</p></div>
+          <span className={styles.environment}>Testnet</span>
+        </header>
+        {message && <p className={styles.walletMessage} role="status">{message}</p>}
+        {connectedToMarket && address && network && deployment ? (
+          <ConnectedWorkspace key={`${network.id}:${address}`} session={{ address, chainId: network.id, deployment }} />
+        ) : (
+          <div className={styles.dashboardGrid}>
+            <section className={styles.marketCard} aria-labelledby="markets-heading">
+              <header className={styles.cardHeader}><h2 id="markets-heading">Markets</h2></header>
+              {noMarkets ? (
+                <div className={styles.empty}>
+                  <span className={styles.marketSymbol} aria-hidden="true">—</span>
+                  <h3>No markets available</h3>
+                  <p>Borrowing opens when a market is deployed on a supported testnet.</p>
+                </div>
+              ) : (
+                <ul className={styles.markets}>
+                  {networks.map(chain => (
+                    <li key={chain.id}>
+                      <div>
+                        <span className={styles.asset} aria-hidden="true">$</span>
+                        <div><strong>kUSDC</strong><p>{chain.name} · Collateral kWETH</p></div>
+                      </div>
+                      {address && <button type="button" className={styles.secondary} disabled={busy}
+                        onClick={() => void runWalletAction(() => switchChainAsync({ chainId: chain.id }))}>Switch to {chain.name}</button>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <section className={styles.marketCard} aria-labelledby="position-heading">
+              <header className={styles.cardHeader}><h2 id="position-heading">Your position</h2></header>
+              <div className={styles.empty}>
+                {!address ? (
+                  <><h3>Wallet disconnected</h3><p>Connect your wallet to view positions on available markets.</p></>
+                ) : noMarkets ? (
+                  <><h3>Market unavailable</h3><p>There is no deployed market to read for this wallet.</p></>
+                ) : (
+                  <><h3>Switch network</h3><p>Choose a market on a supported network to view your loan.</p></>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+        <footer className={styles.footer}>
+          <span>Karma Sentinel</span>
+          <a href="https://github.com/ChaitanyaGidwani/Karma">Documentation ↗</a>
+        </footer>
+      </main>
     </div>
   );
 }
@@ -99,22 +161,15 @@ function ConnectedWorkspace({ session }: { session: WalletSession }) {
   const [scored, setScored] = useState<ScoreResponse | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [scoreError, setScoreError] = useState<string | null>(null);
-  const [advanced, setAdvanced] = useState(false);
   const market = useReadContract({ chainId, address: deployment.LendingPool, abi: lendingpoolAbi, functionName: "availableLiquidity" });
   const hasDebt = position.debt !== undefined && position.debt > 0n;
   const hasCollateral = position.collateral !== undefined && position.collateral > 0n;
   const isLoaded = market.data !== undefined && position.debt !== undefined && position.collateral !== undefined && score.score !== undefined;
   const hasReadError = market.isError || position.isError || score.isError ||
     (market.data !== undefined && position.isSuccess && score.isSuccess && !isLoaded);
-  const activeStep = hasDebt ? 3 : !score.valid ? 0 : !hasCollateral ? 1 : 2;
-  const setup = [
-    { label: "Verify your score", done: score.valid },
-    { label: "Deposit collateral", done: hasCollateral },
-    { label: "Borrow test kUSDC", done: hasDebt },
-    { label: "Set up protection", done: false },
-  ];
-  const heading = hasDebt ? view === "protection" ? "Protect your loan" : view === "score" ? "Borrowing score" : "Manage your loan"
-    : setup[activeStep]!.label;
+  const activeStep = !score.valid ? "score" : !hasCollateral ? "collateral" : "borrow";
+  const heading = view === "protection" ? "Protection" : view === "score" ? "Borrowing score"
+    : hasDebt ? "Manage your loan" : "Open a loan";
 
   async function requestScore() {
     setRequesting(true);
@@ -143,74 +198,56 @@ function ConnectedWorkspace({ session }: { session: WalletSession }) {
 
   if (!isLoaded) return (
     <div className={styles.notice} role="status">
-      <p>{hasReadError ? "Karma could not read your loan on this network. Check the test network and deployment." : "Checking your testnet loan and borrowing score…"}</p>
+      <p>{hasReadError ? "Karma could not read your loan on this network. Check the test network and deployment." : "Loading your position…"}</p>
       {hasReadError && <button type="button" className={styles.secondary} onClick={() => void refresh()}>Try again</button>}
     </div>
   );
 
   return (
-    <div className={styles.workspaceBody}>
-      <aside className={styles.checklist} aria-label={hasDebt ? "Loan workspace" : "Loan setup progress"}>
-        {hasDebt ? (
-          <nav aria-label="Manage your loan">
-            {([
-              ["loan", "Loan overview"], ["protection", "Protection"], ["score", "Borrowing score"],
-            ] as const).map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+    <div className={styles.workspace}>
+      <div className={styles.workspaceBody}>
+        <aside className={styles.checklist} aria-label="Borrowing workspace">
+          <nav aria-label="Position actions">
+            {(["loan", "protection", "score"] as const).map(id => (
+              <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
+                {id === "loan" ? "Loan overview" : id === "protection" ? "Protection" : "Borrowing score"}
+              </button>
             ))}
           </nav>
-        ) : (
-          <ol>{setup.map((step, index) => (
-            <li key={step.label} aria-current={activeStep === index ? "step" : undefined}>
-              <span aria-hidden="true">{step.done ? "✓" : index + 1}</span>
-              <span>{step.label}{index === 3 && <small>Optional</small>}{step.done && <span className={styles.visuallyHidden}> completed</span>}</span>
-            </li>
-          ))}</ol>
-        )}
-      </aside>
-      <section className={styles.workspaceCard} aria-labelledby="workspace-heading">
-        <h3 id="workspace-heading">{heading}</h3>
-        {hasDebt && view === "loan" ? (
-          <>
-            <LoanOverview position={position} />
-            <div className={styles.actions}>
+        </aside>
+        <section className={styles.workspaceCard} aria-labelledby="workspace-heading">
+          <h2 id="workspace-heading">{heading}</h2>
+          {view === "loan" && <LoanOverview position={position} />}
+          {hasDebt && view === "loan" ? (
+            <>
               {deployment.Sentinel && <button type="button" className={styles.primary} onClick={() => setView("protection")}>Manage protection</button>}
-              <Link className={styles.secondary} href="/rehearsal#start">See a protected loan</Link>
-            </div>
-            <details className={styles.disclosure}><summary>Repay manually</summary>
-              <PositionPanel key="repay" session={session} position={position} mode="repay" />
-            </details>
-            <details className={styles.disclosure}><summary>Add collateral</summary>
-              <PositionPanel key="add" session={session} position={position} mode="collateral" />
-            </details>
-            <details className={styles.disclosure}><summary>Borrow more</summary>
-              {score.valid ? <PositionPanel key="borrow-more" session={session} position={position} mode="borrow" />
-                : <button type="button" className={styles.secondary} onClick={() => setView("score")}>Refresh your borrowing score</button>}
-            </details>
-          </>
-        ) : hasDebt && view === "protection" ? (
-          deployment.Sentinel ? <SentinelPanel embedded /> : <p>Automatic protection is unavailable on this deployment. You can repay manually from the loan overview.</p>
-        ) : activeStep === 0 || (hasDebt && view === "score") ? (
-          <ScoreStep session={session} scored={scored} valid={score.valid} onRequest={requestScore} requesting={requesting}
-            error={scoreError} onConfirmed={async () => { setScored(null); await refresh(); }} />
-        ) : (
-          <PositionPanel key={activeStep} session={session} position={position} mode={activeStep === 1 ? "collateral" : "borrow"} />
-        )}
-        {!hasDebt && deployment.Sentinel && <details className={styles.disclosure}>
-          <summary>Manage an existing repayment permission</summary>
-          <SentinelPanel embedded />
-        </details>}
-        <details className={styles.disclosure} onToggle={event => setAdvanced(event.currentTarget.open)}>
-          <summary>Technical details</summary>
-          {advanced && <TechnicalDetails address={address} scored={scored} requesting={requesting} error={scoreError} onRequest={requestScore} />}
-        </details>
-      </section>
+              <details className={styles.disclosure}><summary>Repay manually</summary>
+                <PositionPanel key="repay" session={session} position={position} mode="repay" />
+              </details>
+              <details className={styles.disclosure}><summary>Add collateral</summary>
+                <PositionPanel key="add" session={session} position={position} mode="collateral" />
+              </details>
+              <details className={styles.disclosure}><summary>Borrow more</summary>
+                {score.valid ? <PositionPanel key="borrow-more" session={session} position={position} mode="borrow" />
+                  : <button type="button" className={styles.secondary} onClick={() => setView("score")}>Refresh your borrowing score</button>}
+              </details>
+            </>
+          ) : view === "protection" ? (
+            deployment.Sentinel ? <SentinelPanel /> : <p>Automatic protection is unavailable on this deployment. You can repay manually from the loan overview.</p>
+          ) : view === "score" || activeStep === "score" ? (
+            <ScoreStep session={session} scored={scored} currentScore={score.valid ? score.score : undefined} expiry={score.attestation?.expiry} onRequest={requestScore} requesting={requesting}
+              error={scoreError} onConfirmed={async () => { setScored(null); await refresh(); }} />
+          ) : (
+            <PositionPanel key={activeStep} session={session} position={position} mode={activeStep} />
+          )}
+        </section>
+      </div>
     </div>
   );
 }
 
-function ScoreStep({ session, scored, valid, onRequest, requesting, error, onConfirmed }: {
-  session: WalletSession; scored: ScoreResponse | null; valid: boolean; onRequest: () => void;
+function ScoreStep({ session, scored, currentScore, expiry, onRequest, requesting, error, onConfirmed }: {
+  session: WalletSession; scored: ScoreResponse | null; currentScore?: number; expiry?: bigint; onRequest: () => void;
   requesting: boolean; error: string | null; onConfirmed: () => Promise<unknown>;
 }) {
   const { address, chainId, deployment } = session;
@@ -233,8 +270,10 @@ function ScoreStep({ session, scored, valid, onRequest, requesting, error, onCon
 
   return (
     <div className={styles.score}>
-      <p>{valid ? "Your wallet has a verified borrowing score." : "A borrowing score determines how much collateral this test network requires. Request a score, then save it to your wallet’s record on the network."}</p>
-      <p className={styles.helper}>Scores use synthetic test data and are for demonstration only.</p>
+      {currentScore === undefined ? <p>A verified score is required to borrow and determines your collateral requirement.</p> : (
+        <p>Verified borrowing score <strong>{currentScore}</strong>{expiry !== undefined && <> · Expires {formatTimestamp(Number(expiry))}</>}</p>
+      )}
+      <p className={styles.helper}>Scores on this testnet use synthetic data.</p>
       {attestation && signature && <p>Signed test score <strong>{attestation.score}</strong></p>}
       <div className={styles.actions}>
         {attestation && signature ? (
@@ -249,27 +288,6 @@ function ScoreStep({ session, scored, valid, onRequest, requesting, error, onCon
         </button>}
       </div>
       {(error || transaction.status) && <p role="status">{error ?? transaction.status}</p>}
-    </div>
-  );
-}
-
-function TechnicalDetails({ address, scored, requesting, error, onRequest }: {
-  address: Address; scored: ScoreResponse | null; requesting: boolean; error: string | null; onRequest: () => void;
-}) {
-  const [report, setReport] = useState<ModelReport | null>(null);
-  const [reportError, setReportError] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    signerApi.modelReport().then(value => { if (active) setReport(value); })
-      .catch(() => { if (active) setReportError("Model report unavailable."); });
-    return () => { active = false; };
-  }, []);
-
-  return (
-    <div className={styles.technical}>
-      <VerificationPanel address={address} scored={scored} onRequest={onRequest} requesting={requesting} requestError={error} />
-      <ScoreBreakdown scored={scored} />
-      <ModelPanel report={report} error={reportError} loading={!report && !reportError} />
     </div>
   );
 }
