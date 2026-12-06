@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAccount } from "wagmi";
 
+import { SentinelPanel } from "@/components/SentinelPanel";
 import { Masthead } from "@/components/Masthead";
 import { ModelPanel } from "@/components/ModelPanel";
 import { PositionPanel } from "@/components/PositionPanel";
@@ -63,6 +64,7 @@ export default function Page() {
     <div className={styles.shell}>
       <Rail />
       <main className={styles.work}>
+        <SentinelPanel />
         <Masthead address={address} scored={scored} />
 
         <div className={styles.stack}>
@@ -80,8 +82,7 @@ export default function Page() {
 
         <footer className={styles.footer}>
           <span>
-            Sepolia testnet. Test tokens are mintable and worthless. The price oracle publishes
-            owner-set prices because Sepolia has no liquid markets to read.
+            Testnet lending uses faucet tokens and owner-published prices.
           </span>
         </footer>
       </main>

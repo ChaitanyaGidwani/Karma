@@ -68,7 +68,7 @@
 }
 
 .connect:hover:not(:disabled) {
-  background: #000;
+  background: var(--accent);
 }
 
 .connect:disabled {
@@ -218,4 +218,11 @@
     border-right: 0;
     border-bottom: 1px solid var(--rule);
   }
+}
+
+@media (max-width: 1100px) {
+  .rail { display:grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); align-items:start; gap:12px; }
+  .rail .block:nth-of-type(n+4), .nav { display:none; }
+  .brand, .block { border:0; padding-bottom:0; }
+  .chainSwitch { flex-wrap:wrap; }
 }

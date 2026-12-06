@@ -4,6 +4,7 @@ pragma solidity 0.8.20;
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 
+import {Sentinel} from "../src/Sentinel.sol";
 import {Guardian} from "../src/Guardian.sol";
 import {LendingPool} from "../src/LendingPool.sol";
 import {RiskParams} from "../src/RiskParams.sol";
@@ -30,6 +31,7 @@ contract Deploy is Script {
     /// @dev Grouped into a struct because eight live addresses overflow the stack.
     struct Deployment {
         Guardian guardian;
+        Sentinel sentinel;
         RiskParams riskParams;
         ScoreOracle scoreOracle;
         StaticPriceOracle priceOracle;
@@ -42,6 +44,7 @@ contract Deploy is Script {
     Deployment internal d;
 
     function run() external {
+        require(block.chainid == vm.envOr("KARMA_EXPECT_CHAIN", block.chainid), "unexpected chain");
         uint256 deployerPk = vm.envUint("DEPLOYER_PRIVATE_KEY");
         address deployer = vm.addr(deployerPk);
         address protocolOwner = vm.envOr("PROTOCOL_OWNER", deployer);
@@ -82,6 +85,7 @@ contract Deploy is Script {
             address(d.priceOracle),
             BORROW_CAP
         );
+        d.sentinel = new Sentinel(d.pool);
     }
 
     function _configure(address deployer, address protocolOwner) private {
@@ -112,6 +116,7 @@ contract Deploy is Script {
 
         string memory key = "karma-deployment";
         vm.serializeUint(key, "chainId", block.chainid);
+        vm.serializeAddress(key, "Sentinel", address(d.sentinel));
         vm.serializeAddress(key, "Guardian", address(d.guardian));
         vm.serializeAddress(key, "RiskParams", address(d.riskParams));
         vm.serializeAddress(key, "ScoreOracle", address(d.scoreOracle));
@@ -130,7 +135,9 @@ contract Deploy is Script {
             vm.createDir("./deployments", true);
         }
 
-        string memory path = string.concat("./deployments/", vm.toString(block.chainid), ".json");
+        if (!vm.envOr("KARMA_WRITE_DEPLOYMENT", block.chainid != 296)) return;
+        string memory path =
+            string.concat("./deployments/", vm.toString(block.chainid), block.chainid == 296 ? ".pending" : ".json");
         vm.writeJson(json, path);
         console2.log("wrote", path);
     }

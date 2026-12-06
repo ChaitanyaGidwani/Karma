@@ -31,3 +31,8 @@
     gap: 20px;
   }
 }
+
+@media (max-width: 580px) {
+  .figures { grid-template-columns: 1fr; gap: 12px; }
+  .status { flex-wrap: wrap; }
+}

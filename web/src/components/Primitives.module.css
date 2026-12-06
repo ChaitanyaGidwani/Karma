@@ -90,8 +90,8 @@
 }
 
 .button_primary:hover:not(:disabled) {
-  background: #000;
-  border-color: #000;
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--paper-raised);
 }
 

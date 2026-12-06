@@ -382,7 +382,7 @@ export function VerificationPanel({
               </Mono>
               {explorerTxUrl(chainId, txHash) ? (
                 <a href={explorerTxUrl(chainId, txHash)!} target="_blank" rel="noreferrer">
-                  <Mono size="xs">view on etherscan</Mono>
+                  <Mono size="xs">view transaction ↗</Mono>
                 </a>
               ) : (
                 <Mono size="xs" tone="faint">

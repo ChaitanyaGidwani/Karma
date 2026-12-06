@@ -17,6 +17,7 @@ const deployDir = join(root, "contracts", "deployments");
 const target = join(root, "web", "src", "generated");
 
 const CONTRACTS = [
+  "Sentinel",
   "ScoreOracle",
   "LendingPool",
   "RiskParams",
@@ -64,6 +65,8 @@ writeFileSync(
   banner +
     "export type Deployment = {\n" +
     "  chainId: number;\n" +
+    "  deploymentTransactions?: readonly `0x${string}`[];\n" +
+    "  Sentinel?: `0x${string}`;\n" +
     "  Guardian: `0x${string}`;\n" +
     "  RiskParams: `0x${string}`;\n" +
     "  ScoreOracle: `0x${string}`;\n" +

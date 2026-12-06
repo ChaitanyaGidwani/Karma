@@ -15,12 +15,15 @@ contract StaticPriceOracle is Guarded, IPriceOracle {
 
     mapping(address => uint256) private _prices;
 
+    mapping(address => uint256) public updatedAt;
+
     event PriceSet(address indexed asset, uint256 price);
 
     constructor(address guardian_) Guarded(guardian_) {}
 
     function setPrice(address asset, uint256 price) external onlyOwner {
         _prices[asset] = price;
+        updatedAt[asset] = block.timestamp;
         emit PriceSet(asset, price);
     }
 

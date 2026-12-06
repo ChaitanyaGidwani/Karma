@@ -290,7 +290,7 @@ export function PositionPanel({ address }: { address?: `0x${string}` }) {
               </Mono>
               {explorerTxUrl(chainId, txHash) ? (
                 <a href={explorerTxUrl(chainId, txHash)!} target="_blank" rel="noreferrer">
-                  <Mono size="xs">etherscan</Mono>
+                  <Mono size="xs">view receipt ↗</Mono>
                 </a>
               ) : (
                 <Mono size="xs" tone="faint">

@@ -1,39 +1,24 @@
-/* ---------------------------------------------------------------------------
-   Karma design tokens.
-
-   Ink, paper, two greys, one accent. The accent appears on verification state
-   and nowhere else, so when it shows up on screen it means exactly one thing.
-   Red and green are semantic only: a revert and a success.
-
-   Structure is carried by hairline rules and alignment rather than by shadow.
-   Radius is 2px, which reads as machined rather than rounded.
---------------------------------------------------------------------------- */
-
+/* Shared lending and protection dashboard palette. */
 :root {
-  color-scheme: light;
-
-  --paper: #faf9f6;
-  --paper-raised: #ffffff;
-  --paper-sunken: #f3f2ed;
-
-  --ink: #15160f;
-  --ink-muted: #5c5e53;
-  --ink-faint: #8b8d82;
-
-  --rule: #dedcd3;
-  --rule-strong: #c0beb2;
-
-  /* Verification, and nothing else. */
-  --accent: #8a5200;
-  --accent-line: #c98f2e;
-  --accent-wash: #fbf2e2;
-
-  --pos: #1c6b41;
-  --pos-wash: #eaf3ed;
-  --neg: #a41f13;
-  --neg-wash: #fbecea;
-
-  --radius: 2px;
+  color-scheme: dark;
+  --font-sans: "IBM Plex Sans", system-ui;
+  --font-mono: "IBM Plex Mono", ui-monospace;
+  --paper: #101719;
+  --paper-raised: #182225;
+  --paper-sunken: #141e20;
+  --ink: #e7eeeb;
+  --ink-muted: #b4c3c0;
+  --ink-faint: #92a7a2;
+  --rule: #304140;
+  --rule-strong: #526662;
+  --accent: #dfbd79;
+  --accent-line: #a78d5e;
+  --accent-wash: #332e24;
+  --pos: #82d5b2;
+  --pos-wash: #21392e;
+  --neg: #ff9c8e;
+  --neg-wash: #402b28;
+  --radius: 4px;
   --rail-width: 268px;
 
   --step: 4px;
@@ -194,4 +179,9 @@ select {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 580px) {
+  .panel__head { flex-wrap: wrap; }
+  .panel__body { overflow-x: auto; }
 }

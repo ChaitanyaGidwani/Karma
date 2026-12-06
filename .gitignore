@@ -34,3 +34,7 @@ next-env.d.ts
 # model_report.json is deliberately NOT ignored: it is the evidence.
 model/data/
 model/artifacts/*.joblib
+
+# Private signed-transaction journal
+.sentinel/
+contracts/deployments/*.pending

@@ -5,13 +5,14 @@ import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 
 import { chainName, explorerAddressUrl } from "@/lib/chains";
 import { useDeployment, useProtocolState } from "@/lib/karma";
-import { bpsToPercent, formatUnits, truncateAddress } from "@/lib/format";
+import { formatUnits, truncateAddress } from "@/lib/format";
 import { signerApi, type HealthResponse } from "@/lib/signer";
 
 import { Mono, Tag } from "./Primitives";
 import styles from "./Rail.module.css";
 
 const SECTIONS = [
+  { id: "sentinel", label: "Borrower protection" },
   { id: "verification", label: "Verification" },
   { id: "score", label: "Score breakdown" },
   { id: "position", label: "Position" },
@@ -71,7 +72,7 @@ export function Rail() {
               {explorer ? (
                 <a href={explorer} target="_blank" rel="noreferrer" className={styles.link}>
                   <Mono size="xs" tone="faint">
-                    etherscan
+                    {chainId === 296 ? "HashScan" : "Etherscan"}
                   </Mono>
                 </a>
               ) : null}
@@ -230,12 +231,6 @@ export function Rail() {
         ))}
       </nav>
 
-      <div className={styles.footer}>
-        <Mono size="xs" tone="faint">
-          {deployment ? bpsToPercent(15000) : "—"} → {deployment ? bpsToPercent(11000) : "—"}
-        </Mono>
-        <span className={styles.footerNote}>collateral range, score 300 → 900</span>
-      </div>
     </aside>
   );
 }

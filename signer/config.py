@@ -101,10 +101,11 @@ def _load_deployment() -> dict:
     candidates = []
     if chain:
         candidates.append(Path(f"contracts/deployments/{chain}.json"))
-    candidates += [
-        Path("contracts/deployments/11155111.json"),
-        Path("contracts/deployments/31337.json"),
-    ]
+    else:
+        candidates = [
+            Path("contracts/deployments/11155111.json"),
+            Path("contracts/deployments/31337.json"),
+        ]
     for path in candidates:
         if path.exists():
             try:

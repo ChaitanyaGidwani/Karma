@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "sentinel": "node agent/run.mts",
+    "test:sentinel": "node --test agent/*.test.mts",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

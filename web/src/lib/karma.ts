@@ -11,7 +11,8 @@ export type { Deployment };
 /** The deployment for the connected chain, or null when Karma is not there. */
 export function useDeployment(): { deployment: Deployment | null; chainId: number } {
   const connectedChainId = useChainId();
-  const chainId = connectedChainId || DEFAULT_CHAIN_ID;
+  const { chainId: walletChainId } = useAccount();
+  const chainId = walletChainId ?? (connectedChainId || DEFAULT_CHAIN_ID);
   return { deployment: deployments[chainId] ?? null, chainId };
 }
 

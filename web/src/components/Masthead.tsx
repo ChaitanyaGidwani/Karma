@@ -89,7 +89,7 @@ export function Masthead({
           }
         />
         <Figure
-          label="Collateral ratio"
+          label="Required collateral ratio"
           value={
             hasOnChainScore && onChainRatio.data !== undefined
               ? bpsToPercent(onChainRatio.data as bigint)

@@ -1,7 +1,7 @@
 import { http, createConfig } from "wagmi";
 import { injected } from "wagmi/connectors";
 
-import { anvil, sepolia } from "./chains";
+import { anvil, sepolia, hederaTestnet, DEFAULT_CHAIN_ID } from "./chains";
 
 /**
  * Injected connector only.
@@ -11,9 +11,10 @@ import { anvil, sepolia } from "./chains";
  * transport and the UI says so plainly when none is present.
  */
 export const wagmiConfig = createConfig({
-  chains: [anvil, sepolia],
+  chains: DEFAULT_CHAIN_ID === 296 ? [hederaTestnet, anvil, sepolia] : [anvil, sepolia, hederaTestnet],
   connectors: [injected()],
   transports: {
+    [hederaTestnet.id]: http(process.env.NEXT_PUBLIC_HEDERA_TESTNET_RPC_URL ?? hederaTestnet.rpcUrls.default.http[0]),
     [anvil.id]: http("http://127.0.0.1:8545"),
     [sepolia.id]: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL ?? "https://rpc.sepolia.org"),
   },

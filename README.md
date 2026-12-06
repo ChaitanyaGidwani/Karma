@@ -1,4 +1,39 @@
-# Karma
+# Karma Sentinel
+
+Karma Sentinel monitors a Karma loan and can repay part of its debt through a borrower-authorized controller. Its dashboard shows the pool's actual collateral ratio, the borrower's liquidation boundary, the model's recommendation and the confirmed change in ratio.
+
+**Verification status.** An Anvil rehearsal using live Qwen inference repaid about 83.97 kUSDC and increased collateralization from 119.99% to 130.99%. The integration suite also verified receipt recovery after a restart. The Hedera testnet relay returned chain ID 296 and the deployment passed a read-only fork simulation. Live Hedera deployment and repayment receipts are pending. Contract addresses will be recorded in `contracts/deployments/296.json` after receipt verification. This is a testnet demonstration with faucet tokens and owner-published prices.
+
+## Run Sentinel
+
+Use Node 24.12+ or 26, Foundry and the repository's Python environment. For an isolated local end-to-end check, install dependencies and run:
+
+```sh
+git submodule update --init
+make venv
+npm --prefix web ci
+.venv/bin/python -m pytest -qs tests/test_sentinel_agent.py
+```
+
+The test deploys the contracts, opens an attested loan, introduces a price drop, runs the agent and verifies the resulting receipt. Its model response is a test fixture. For an interactive demo with a real inference endpoint, use the [deployment runbook](docs/DEPLOYMENT.md) and [demo script](docs/DEMO_SCRIPT.md).
+
+| Component | Responsibility |
+|---|---|
+| Existing Karma | Signed credit scores, governed risk curve, collateral, indexed debt and repayment accounting |
+| SentinelRisk | Block-consistent valuation, score-specific thresholds and repayment sizing with Solidity rounding |
+| Sentinel | Borrower grant, fixed debt token and beneficiary, caps, expiration, fresh prices and replay checks |
+| TypeScript agent | Observe, calculate through the contract, propose REPAY or HOLD, validate, execute, verify and record |
+| Next.js dashboard | Wallet and network, oracle observations, grants, decisions, receipt hashes and before/after metrics |
+
+The model receives numeric facts and chooses between the fixed repayment and holding. Deterministic code sets the amount. The agent key pays gas and calls only Sentinel. Both the borrower's token allowance and an active grant must cover spending. Disabling the grant takes effect on chain. The worker defaults to dry-run and requires a model for execution. The operator must confirm before live broadcasts.
+
+**Attribution.** The original Karma implementation predates this work at `29d3d6114446ce58b314eb127775360c4be0429d`. The credit model uses synthetic training data. The Sentinel additions and baseline checks are documented separately. [Repository audit](docs/SENTINEL_AUDIT.md) · [Hackathon changes](docs/HACKATHON_CHANGES.md) · [Architecture](docs/ARCHITECTURE.md)
+
+**Partner target.** The primary target is Hedera Smartest DeFi Agent. The current official Bloxchain deployment catalog excludes Hedera testnet. Sentinel's own policy tests do not constitute a Bloxchain submission. [Partner integrations](docs/PARTNER_INTEGRATIONS.md)
+
+**Verification commands.** Run `(cd contracts && forge test)`, `.venv/bin/python -m pytest tests -q`, `npm --prefix web run test:sentinel`, `npm --prefix web run typecheck` and `npm --prefix web run build`. The repayment risk fuzz test compares the predicted result to the pool after indexed debt burns. The integration test uses loopback sockets and ephemeral accounts.
+
+## Original Karma protocol
 
 Credit-scored lending on Ethereum. A wallet's public repayment history is scored by a
 gradient-boosted model; the contract prices that wallet's collateral requirement from the
