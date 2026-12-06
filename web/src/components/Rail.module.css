@@ -21,11 +21,12 @@
 }
 
 .wordmark {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  border: 0;
+  font: 620 20px var(--font-sans), sans-serif;
+  letter-spacing: -.04em;
 }
+
+.wordmark span { color: var(--ink-muted); font-weight: 500; }
 
 .tagline {
   font-size: 11px;

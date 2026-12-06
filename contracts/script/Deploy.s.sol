@@ -45,11 +45,16 @@ contract Deploy is Script {
 
     function run() external {
         require(block.chainid == vm.envOr("KARMA_EXPECT_CHAIN", block.chainid), "unexpected chain");
-        uint256 deployerPk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(deployerPk);
+        bool simulation = vm.envOr("KARMA_SIMULATION", false);
+        uint256 deployerPk;
+        address deployer = msg.sender;
+        if (!simulation) {
+            deployerPk = vm.envUint("DEPLOYER_PRIVATE_KEY");
+            deployer = vm.addr(deployerPk);
+        }
         address protocolOwner = vm.envOr("PROTOCOL_OWNER", deployer);
 
-        d.modelSigner = vm.envAddress("MODEL_SIGNER_ADDRESS");
+        d.modelSigner = simulation ? vm.envOr("MODEL_SIGNER_ADDRESS", deployer) : vm.envAddress("MODEL_SIGNER_ADDRESS");
         require(d.modelSigner != address(0), "MODEL_SIGNER_ADDRESS unset");
 
         console2.log("deployer     ", deployer);
@@ -57,12 +62,13 @@ contract Deploy is Script {
         console2.log("modelSigner  ", d.modelSigner);
         console2.log("chainId      ", block.chainid);
 
-        vm.startBroadcast(deployerPk);
+        if (simulation) vm.startBroadcast(deployer);
+        else vm.startBroadcast(deployerPk);
         _deploy(deployer);
         _configure(deployer, protocolOwner);
         vm.stopBroadcast();
 
-        _report();
+        if (!simulation) _report();
     }
 
     /// @dev Deployed with the deployer as owner so this script can configure freely;

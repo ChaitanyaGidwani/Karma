@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 
@@ -47,11 +48,8 @@ export function Rail() {
   return (
     <aside className={styles.rail}>
       <div className={styles.brand}>
-        <span className={styles.wordmark}>KARMA</span>
-        <span className={styles.tagline}>
-          Collateral priced from a signed credit score. The signature is checked on chain
-          before the loan is priced.
-        </span>
+        <Link href="/rehearsal" className={styles.wordmark}>Karma <span>Sentinel</span></Link>
+        <span className={styles.tagline}>Wallet dashboard</span>
       </div>
 
       {/* --- wallet ---------------------------------------------------- */}

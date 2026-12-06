@@ -10,6 +10,7 @@ import httpx
 from eth_account import Account
 
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
+HASHSCAN_TX = "https://hashscan.io/testnet/transaction/"
 TARGETS = ("Guardian", "LendingPool", "RiskParams", "ScoreOracle", "StaticPriceOracle",
            "Sentinel", "collateralAsset", "debtAsset")
 
@@ -49,11 +50,15 @@ def verify(url, root=CONTRACTS):
         if address.lower() not in created or rpc("eth_getCode", [address, "latest"], url) in ("0x", "0x0"):
             raise RuntimeError(f"Missing creation receipt or bytecode for {name}")
     book["deploymentTransactions"] = hashes
+    book["deploymentReceipts"] = {
+        name: {"hash": created[book[name].lower()], "hashScan": HASHSCAN_TX + created[book[name].lower()]}
+        for name in TARGETS
+    }
     pending.write_text(json.dumps(book, indent=2) + "\n")
     pending.replace(root / "deployments/296.json")
     print("Confirmed address book at contracts/deployments/296.json")
     for name in TARGETS:
-        print(f"{name} {book[name]} https://hashscan.io/testnet/transaction/{created[book[name].lower()]}")
+        print(f'{name} {book[name]} {book["deploymentReceipts"][name]["hashScan"]}')
 
 
 def main():
@@ -69,11 +74,10 @@ def main():
         verify(url)
         return
     env = {**os.environ, "HEDERA_TESTNET_RPC_URL": url, "KARMA_EXPECT_CHAIN": "296",
-           "KARMA_WRITE_DEPLOYMENT": str(args.broadcast).lower()}
+           "KARMA_WRITE_DEPLOYMENT": str(args.broadcast).lower(),
+           "KARMA_SIMULATION": str(not args.broadcast).lower()}
     if not args.broadcast:
-        # Ephemeral identities allow a read-only rehearsal without a signing credential.
-        env.setdefault("DEPLOYER_PRIVATE_KEY", Account.create().key.to_0x_hex())
-        env.setdefault("MODEL_SIGNER_ADDRESS", Account.create().address)
+        env.pop("DEPLOYER_PRIVATE_KEY", None)
     elif not env.get("DEPLOYER_PRIVATE_KEY") or not env.get("MODEL_SIGNER_ADDRESS"):
         raise SystemExit("Set DEPLOYER_PRIVATE_KEY and MODEL_SIGNER_ADDRESS locally")
     cmd = ["forge", "script", "script/Deploy.s.sol:Deploy", "--rpc-url", "hedera_testnet", "--slow", "--legacy"]

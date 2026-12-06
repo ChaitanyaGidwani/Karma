@@ -39,7 +39,7 @@ Fund an ECDSA EVM account using the [Hedera testnet faucet](https://portal.heder
 
 1. In your local secret manager, set `DEPLOYER_PRIVATE_KEY` and `MODEL_SIGNER_ADDRESS` for the deployment process. Use distinct borrower, executor, deployer and score-signing identities. If using the optional `PROTOCOL_OWNER` transfer, have the recipient accept ownership before changing prices. The deployed Guardian initially gives pause authority to the deployer.
 2. Export the public settings below. A private RPC credential belongs only in the server-side URL. The browser RPC setting is public.
-3. Simulate first. The default command can generate transient simulation identities when both deployment variables are unset. Simulated addresses stay out of the address book.
+3. Simulate first. The default command simulates from Foundry’s default sender address without reading a signing key. Simulated addresses stay out of the address book.
 
 ```sh
 export KARMA_CHAIN_ID=296
@@ -56,7 +56,7 @@ export NEXT_PUBLIC_HEDERA_TESTNET_RPC_URL=https://testnet.hashio.io/api
 make web-sync
 ```
 
-The verified address book includes deployment hashes. The wrapper prints HashScan links. No addresses or hashes from a local simulation qualify as Hedera evidence.
+The verified address book includes deployment hashes and a HashScan receipt link for each named contract. Open those links and confirm the testnet creations before sharing the file. No addresses or hashes from a local simulation qualify as Hedera evidence.
 
 5. Run `make model` if the model artifact is missing. In the signer terminal, set `KARMA_CHAIN_ID=296` and only the matching `MODEL_SIGNER_PRIVATE_KEY`, then run `make signer` from the repository root. In the web terminal set `NEXT_PUBLIC_CHAIN_ID=296` and run `npm --prefix web run dev`. The dashboard and signer default to localhost ports 3000 and 8000. Build-time NEXT_PUBLIC values must be set before a production build.
 6. Connect the borrower wallet. Request a signed score and submit it using Verification. Under Position, mint faucet collateral, approve the pool, deposit 1 kWETH and borrow 1,000 kUSDC at the initial published $2,000 collateral price. Confirm each wallet transaction and wait for its receipt. Borrowing places test kUSDC in the wallet that will authorize repayment.
@@ -80,3 +80,9 @@ npm --prefix web run sentinel -- --once --execute
 The worker and Next server default to the same SQLite file under `web/.sentinel/` when launched via these commands. If running in separate directories set the same absolute `SENTINEL_DB` for both. The worker has sole signing authority. Keep the journal private because an outstanding signed intent can be relayed. The web process only needs the read-side data and public settings. Use dedicated, durable local storage for this demo.
 
 Read the DEMO_SCRIPT for the test price update and evidence capture. A stale price, expired grant, insufficient allowance, unavailable model or cleared loan should appear as a hold. A missing or incompatible oracle makes preview fail. For a pending hash, check the relay and explorer and resume the worker with its existing journal.
+
+## Host the rehearsal dashboard on Vercel
+
+The recorded `/rehearsal` page builds from the archived Anvil worker journal. It needs no environment variables, wallet, signer, or database and does not run the agent. The [public deployment](https://karma-sentinel.vercel.app/rehearsal) was verified in a signed-out browser. To publish a new deployment, use the Next.js preset with root directory `web`, Node.js 24.x, install command `npm ci`, and build command `npm run build`. If the Vercel CLI is already authenticated, run `vercel --cwd web --prod` and verify the generated URL’s `/rehearsal` page directly.
+
+For a live Hedera wallet dashboard, first generate the bindings with `make web-sync` from the verified address book. Set `NEXT_PUBLIC_CHAIN_ID=296`, `NEXT_PUBLIC_HEDERA_TESTNET_RPC_URL=https://testnet.hashio.io/api` and `NEXT_PUBLIC_SIGNER_URL` to a reachable signer service. Set the signer’s `KARMA_CORS_ORIGINS` to the dashboard origin. The agent and signer run separately with secrets stored server-side. The live dashboard’s local SQLite journal requires a shared persistent filesystem with the worker, which Vercel Functions do not provide. Use a single persistent host for the web process and worker, or add an external journal backend before enabling a Vercel live activity feed. [Vercel runtime filesystem](https://vercel.com/docs/functions/runtimes)
