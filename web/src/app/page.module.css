@@ -115,6 +115,8 @@
 .risky { color: var(--neg); }
 .recovered { color: var(--pos); }
 .how, .walletSection { scroll-margin-top: 22px; }
+.hero[hidden], .how[hidden] { display: none; }
+.walletSection h1 { font-size: clamp(28px, 5vw, 42px); letter-spacing: -.05em; }
 .how h2, .walletSection > header h2 { font-size: 21px; letter-spacing: -.03em; }
 .how ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 34px; padding: 0; list-style: none; }
 .how li { padding: 16px 18px; }
@@ -188,7 +190,7 @@
 }
 @media (max-width: 530px) {
   .topbar > div { min-height: 58px; gap: 8px; }
-  .topbar nav a:first-child, .brand > span:last-child { display: none; }
+  .brand > span:last-child { display: none; }
   .workspaceBody { grid-template-columns: minmax(0, 1fr); }
   .checklist { border-right: 0; border-bottom: 1px solid var(--rule); }
   .checklist ol, .checklist nav { grid-template-columns: 1fr 1fr; }
