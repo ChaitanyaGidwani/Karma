@@ -5,22 +5,38 @@ import { Rehearsal } from "./Rehearsal";
 import styles from "./rehearsal.module.css";
 
 export const metadata: Metadata = {
-  title: "Karma Sentinel | Anvil rehearsal",
-  description: "Follow an archived Sentinel repayment chosen by Qwen and confirmed on a local Anvil chain.",
+  title: "Karma Sentinel | Borrower protection",
+  description: "Review an archived Sentinel repayment selected by Qwen and confirmed on Anvil.",
 };
 
 export default function RehearsalPage() {
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>Karma Sentinel / Archived Anvil run</p>
-          <h1>Repaying a loan before liquidation</h1>
-          <p className={styles.summary}>A borrower granted Sentinel a spending limit. A test oracle price drop put the loan at risk, and Qwen chose a repayment within that limit.</p>
+    <div className={styles.surface}>
+      <header className={styles.topbar}>
+        <div className={styles.topbarInner}>
+          <Link className={styles.brand} href="/rehearsal" aria-label="Karma Sentinel rehearsal">
+            <span className={styles.mark} aria-hidden="true"><i /><i /><i /></span>
+            <span>Karma<span className={styles.brandSecondary}> Sentinel</span></span>
+          </Link>
+          <nav className={styles.navigation} aria-label="Dashboard navigation">
+            <Link href="/rehearsal" aria-current="page">Rehearsal</Link>
+            <Link href="/">Wallet dashboard <span aria-hidden="true">↗</span></Link>
+          </nav>
         </div>
-        <Link href="/">Open wallet dashboard ↗</Link>
       </header>
-      <Rehearsal />
-    </main>
+      <main className={styles.page}>
+        <header className={styles.intro}>
+          <div>
+            <h1>Borrower protection</h1>
+            <p>Review a repayment after an oracle price drop put a loan at risk.</p>
+          </div>
+          <div className={styles.networkBadge}>
+            <span className={styles.networkDot} aria-hidden="true" />
+            Archived rehearsal <span className={styles.networkName}>Anvil</span>
+          </div>
+        </header>
+        <Rehearsal />
+      </main>
+    </div>
   );
 }

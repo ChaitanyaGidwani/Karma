@@ -3,70 +3,137 @@
 import { useState } from "react";
 
 import { formatUnits } from "@/lib/format";
+import { RatioChart } from "./RatioChart";
 import record from "./record.json";
 import styles from "./rehearsal.module.css";
 
+const { opening, proposal, repayment } = record;
 const steps = [
-  { label: "Healthy loan", detail: "Sentinel held while the loan was above its liquidation threshold." },
-  { label: "Price drop", detail: "The operator lowered the test oracle price. The loan crossed its score-dependent liquidation threshold." },
-  { label: "Model decision", detail: "The model evaluated the repayment quoted by Sentinel. Its decision and rationale were recorded before broadcast." },
-  { label: "Verified repayment", detail: "The worker matched the successful receipt to Sentinel’s repayment event. The next poll held the position." },
+  { label: "Healthy loan", time: opening.at, status: "Healthy" },
+  { label: "Price drop", time: proposal.at, status: "Liquidatable" },
+  { label: "Model decision", time: proposal.at, status: "Liquidatable" },
+  { label: "Verified repayment", time: repayment.at, status: "Recovered" },
 ] as const;
 
-const { opening, proposal, repayment, followUp } = record;
 const percent = (value: string) => `${formatUnits(BigInt(value), 2)}%`;
-const debtAmount = (value: string) => `${formatUnits(BigInt(value), 6, 6)} kUSDC`;
 const price = (value: string) => `$${formatUnits(BigInt(value), 8)}`;
+const series = [opening.ratio, proposal.ratio, repayment.actualAfter].map(value => Number(value) / 100);
+const threshold = Number(proposal.liquidation) / 100;
+const roundedRepayment = formatUnits((BigInt(repayment.amount) + 5_000n) / 10_000n, 2);
+const modelName = repayment.source.replace(/^model · /, "");
+
+function utcTime(value: string) {
+  return value.slice(11, 19);
+}
 
 export function Rehearsal() {
   const [active, setActive] = useState(3);
+  const [copied, setCopied] = useState(false);
   const step = steps[active]!;
-  const recordAtStep = active === 0 ? opening : proposal;
-  const currentRatio = active === 3 ? repayment.actualAfter : recordAtStep.ratio;
-  const status = active === 3 ? followUp.risk : recordAtStep.risk;
+  const isRepaid = active === 3;
+  const isDecision = active === 2 || isRepaid;
+  const observation = active === 0 ? opening : proposal;
+  const currentRatio = isRepaid ? repayment.actualAfter : observation.ratio;
+  const margin = (Number(currentRatio) - Number(observation.liquidation)) / 100;
+  const atRisk = margin < 0;
+
+  function selectStep(index: number) {
+    setActive(index);
+    setCopied(false);
+  }
+
+  async function copyReceipt() {
+    try {
+      await navigator.clipboard.writeText(repayment.hash);
+      setCopied(true);
+    } catch {
+      // The full hash is also selectable inside the receipt.
+      setCopied(false);
+    }
+  }
+
   return (
     <>
       <nav className={styles.steps} aria-label="Rehearsal steps">
         {steps.map((item, index) => (
-          <button key={item.label} type="button" aria-pressed={active === index} onClick={() => setActive(index)}>
+          <button key={item.label} type="button" aria-pressed={active === index} onClick={() => selectStep(index)}>
+            <span className={styles.stepDot} aria-hidden="true" />
             {item.label}
           </button>
         ))}
       </nav>
-      <section aria-live="polite" aria-atomic="true">
-        <div className={styles.metrics}>
-          <div><small>Collateral ratio</small><strong>{percent(currentRatio)}</strong></div>
-          <div><small>Liquidation threshold</small><strong>{percent(recordAtStep.liquidation)}</strong></div>
-          <div><small>Test oracle price</small><strong>{price(recordAtStep.collateralPrice)}</strong></div>
-          <div><small>Position status</small><strong data-risk={status}>{status}</strong></div>
-        </div>
-        <article className={styles.event}>
-          <h2>{step.label}</h2>
-          <p>{step.detail}</p>
-          {active === 2 && (
+      <div className={styles.grid} aria-live="polite">
+        <section className={`${styles.card} ${styles.healthCard}`} aria-labelledby="position-health">
+          <header className={styles.cardHeader}>
+            <h2 id="position-health">Position health</h2>
+            <span className={styles.status} data-risk={atRisk ? "critical" : "healthy"}>
+              <span aria-hidden="true" />{step.status}
+            </span>
+          </header>
+          <div className={styles.ratio}>
+            <span>Collateral ratio</span>
+            <strong>{percent(currentRatio)}</strong>
+            <small data-risk={atRisk ? "critical" : "healthy"}>
+              {Math.abs(margin).toFixed(2)} percentage points {atRisk ? "below" : "above"} liquidation
+            </small>
+          </div>
+          <RatioChart values={series} threshold={threshold} active={active === 3 ? 2 : active === 0 ? 0 : 1} />
+          <dl className={styles.metrics}>
+            <div><dt><span className={styles.thresholdMark} aria-hidden="true" />Liquidation threshold</dt><dd>{percent(observation.liquidation)}</dd></div>
+            <div><dt>Test oracle price</dt><dd>{price(observation.collateralPrice)}</dd></div>
+            <div><dt>Recorded at</dt><dd>{utcTime(step.time)} <small>UTC</small></dd></div>
+          </dl>
+        </section>
+
+        <section className={`${styles.card} ${styles.decisionCard}`} aria-labelledby="agent-decision">
+          <header className={styles.cardHeader}>
+            <h2 id="agent-decision">Agent decision</h2>
+            {isDecision && <span className={styles.model}>{modelName}</span>}
+          </header>
+          {isDecision ? (
             <>
-              <p className={styles.action}>Proposed {proposal.action} · {debtAmount(proposal.amount)}</p>
-              <p>Projected ratio {percent(proposal.expected)} · Authorized capacity {debtAmount(proposal.available)}</p>
-              <blockquote>{proposal.rationale}<cite>{proposal.source}</cite></blockquote>
-            </>
-          )}
-          {active === 3 && (
-            <>
-              <p className={styles.action}>Executed {repayment.action} · {debtAmount(repayment.amount)}</p>
-              <p>Confirmed ratio <b>{percent(repayment.actualBefore)} → {percent(repayment.actualAfter)}</b></p>
-              <blockquote>{repayment.rationale}<cite>{repayment.source}</cite></blockquote>
-              <details>
-                <summary>Local receipt details</summary>
-                <p>Chain {record.chainId} · Block {repayment.receiptBlock} · Transaction hash</p>
-                <code>{repayment.hash}</code>
+              <div className={styles.action}>
+                <span className={styles.actionLabel}>{isRepaid ? "Repayment executed" : "Repayment proposed"}</span>
+                <strong>{roundedRepayment} <small>kUSDC</small></strong>
+              </div>
+              <dl className={styles.decisionMetrics}>
+                {isRepaid ? (
+                  <div><dt>Confirmed ratio</dt><dd>{percent(repayment.actualBefore)} <span aria-hidden="true">→</span> {percent(repayment.actualAfter)}</dd></div>
+                ) : (
+                  <div><dt>Projected ratio</dt><dd>{percent(proposal.expected)}</dd></div>
+                )}
+                <div><dt>Authorized capacity</dt><dd>{formatUnits(BigInt(proposal.available), 6, 2)} kUSDC</dd></div>
+              </dl>
+              <details className={styles.rationale} open>
+                <summary>Model reasoning</summary>
+                <blockquote>{isRepaid ? repayment.rationale : proposal.rationale}</blockquote>
               </details>
+              {isRepaid && (
+                <details className={styles.receipt}>
+                  <summary><span><span className={styles.receiptCheck} aria-hidden="true">✓</span>Verified Anvil receipt</span></summary>
+                  <div className={styles.receiptBody}>
+                    <p>Chain {record.chainId} · Block {repayment.receiptBlock}</p>
+                    <p>Exact repayment {formatUnits(BigInt(repayment.amount), 6, 6)} kUSDC</p>
+                    <code>{repayment.hash}</code>
+                    <button type="button" onClick={copyReceipt}>{copied ? "Copied" : "Copy hash"}</button>
+                  </div>
+                </details>
+              )}
             </>
+          ) : (
+            <div className={styles.waiting}>
+              <h3>{active === 0 ? "Hold position" : "Risk detected"}</h3>
+              <p>{active === 0
+                ? "The recorded opening position stayed above its liquidation threshold."
+                : "The operator lowered the test oracle price, bringing the ratio below its liquidation threshold."}</p>
+              {active === 1 && <button type="button" onClick={() => selectStep(2)}>Review the model decision ↗</button>}
+            </div>
           )}
-        </article>
-      </section>
+        </section>
+      </div>
       <footer className={styles.footer}>
-        <p>Recorded on {record.network} using faucet tokens and an operator-set price. This read-only replay uses the archived worker journal. The local chain has been torn down. Hedera testnet receipts are pending.</p>
-        <a href={`https://github.com/ChaitanyaGidwani/Karma/commit/${record.implementation}`}>Sentinel event commit ↗</a>
+        <p>Recorded on a local Anvil chain with test tokens and an operator-set price. Hedera testnet receipts are pending.</p>
+        <a href={`https://github.com/ChaitanyaGidwani/Karma/commit/${record.implementation}`}>Implementation on GitHub ↗</a>
       </footer>
     </>
   );

@@ -1,24 +1,24 @@
 /* Shared lending and protection dashboard palette. */
 :root {
   color-scheme: dark;
-  --font-sans: "IBM Plex Sans", system-ui;
-  --font-mono: "IBM Plex Mono", ui-monospace;
-  --paper: #101719;
-  --paper-raised: #182225;
-  --paper-sunken: #141e20;
-  --ink: #e7eeeb;
-  --ink-muted: #b4c3c0;
-  --ink-faint: #92a7a2;
-  --rule: #304140;
-  --rule-strong: #526662;
-  --accent: #dfbd79;
-  --accent-line: #a78d5e;
-  --accent-wash: #332e24;
-  --pos: #82d5b2;
-  --pos-wash: #21392e;
-  --neg: #ff9c8e;
-  --neg-wash: #402b28;
-  --radius: 4px;
+  --font-sans: "Geist", "Inter", system-ui;
+  --font-mono: "Geist Mono", ui-monospace;
+  --paper: #101512;
+  --paper-raised: #191f1b;
+  --paper-sunken: #141a16;
+  --ink: #edf3ed;
+  --ink-muted: #b8c3ba;
+  --ink-faint: #9aa69e;
+  --rule: #303c33;
+  --rule-strong: #4b5e50;
+  --accent: #cdf58b;
+  --accent-line: #91b769;
+  --accent-wash: #283524;
+  --pos: #c1e88a;
+  --pos-wash: #293a25;
+  --neg: #ffa292;
+  --neg-wash: #3b2823;
+  --radius: 8px;
   --rail-width: 268px;
 
   --step: 4px;
@@ -168,7 +168,7 @@ select {
   text-align: right;
 }
 
-/* Focus is visible and square, matching everything else. */
+/* Keyboard focus is visible across both dashboards. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
