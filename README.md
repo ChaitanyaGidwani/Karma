@@ -1,6 +1,6 @@
-# Karma Sentinel — an autonomous agent that saves loans from liquidation on Hedera
+# Karma Sentinel
 
-Karma Sentinel watches a borrower’s loan and can spend within an on-chain grant to repay debt when collateral falls toward liquidation. [Play the recorded Anvil rehearsal](https://karma-sentinel.vercel.app/rehearsal)
+Borrower-authorized repayment protection for collateralized loans. [View the recorded local run](https://karma-sentinel.vercel.app/rehearsal).
 
 1. **Observe and calculate.** The agent reads the loan, the timestamped oracle prices, and the borrower’s liquidation boundary. SentinelRisk calculates the current ratio and a capped repayment quote.
 2. **Propose and validate.** The model autonomously chooses REPAY or HOLD and explains its choice. The worker simulates the quoted action and Sentinel enforces the borrower’s allowance, spending caps, expiry, price freshness, and replay rules.
@@ -20,7 +20,7 @@ The event implementation is [ad1310b](https://github.com/ChaitanyaGidwani/Karma/
 - **Oracle:** ScoreOracle verifies and stores the signed credit score on chain.
 - **Lending pool:** LendingPool requires a valid score to borrow. The top score’s default collateral requirement is 110%.
 
-### Run the rehearsal from a fresh clone
+### Verify the repayment flow locally
 
 Install Git, Foundry, Python and Node.js as documented in the [deployment runbook](docs/DEPLOYMENT.md). From a terminal:
 
@@ -38,7 +38,7 @@ The automated test uses a fixture model and a disposable Anvil node. To exercise
 
 Agent loop **observe → calculate → propose REPAY/HOLD → validate → execute → verify**. The TypeScript worker reads deterministic Solidity quotes and records the recommendation and matching receipt. The Next.js dashboard reads the position, liquidation boundary and repayment journal. [Architecture](docs/ARCHITECTURE.md)
 
-**Hedera testnet, chain 296.** The relay and read-only fork deployment simulation have been verified. Live contract addresses, HashScan links and the Hedera repayment receipt are pending. The demo uses faucet tokens and owner-published test oracle prices. The model was trained with synthetic data. The Aave v3 Dune query was never executed for this model. [Deployment runbook](docs/DEPLOYMENT.md) · [ETHGlobal demo script](docs/ETHGLOBAL_DEMO_SCRIPT.md) · [Submission checklist](docs/ETHGLOBAL_SUBMISSION.md)
+**Hedera testnet, chain 296.** Deployment tooling and a read-only fork simulation are verified. No public contract address or Hedera repayment receipt has been published. The local run uses faucet tokens and owner-published test prices. The credit model uses synthetic training data. [Deployment runbook](docs/DEPLOYMENT.md)
 
 ---
 
@@ -73,7 +73,7 @@ The model receives numeric facts and chooses between the fixed repayment and hol
 
 **Attribution.** The original Karma implementation predates this work at `29d3d6114446ce58b314eb127775360c4be0429d`. The credit model uses synthetic training data. The Sentinel additions and baseline checks are documented separately. [Repository audit](docs/SENTINEL_AUDIT.md) · [Hackathon changes](docs/HACKATHON_CHANGES.md) · [Architecture](docs/ARCHITECTURE.md)
 
-**Partner target.** The primary target is Hedera Smartest DeFi Agent. The current official Bloxchain deployment catalog excludes Hedera testnet. Sentinel's own policy tests do not constitute a Bloxchain submission. [Partner integrations](docs/PARTNER_INTEGRATIONS.md)
+**Hedera integration.** The deployment path targets Hedera testnet through its JSON-RPC relay. [Partner integrations](docs/PARTNER_INTEGRATIONS.md)
 
 **Verification commands.** Run `(cd contracts && forge test)`, `.venv/bin/python -m pytest tests -q`, `npm --prefix web run test:sentinel`, `npm --prefix web run typecheck` and `npm --prefix web run build`. The repayment risk fuzz test compares the predicted result to the pool after indexed debt burns. The integration test uses loopback sockets and ephemeral accounts.
 
